@@ -190,3 +190,119 @@ plot_qso_map <- function(log, my_grid = NULL) {
 
   p
 }
+
+#' Plot great-circle distance versus received SNR
+#'
+#' Creates a scatter plot of great-circle distance (km) against signal-to-noise
+#' ratio (in dB, typically `rst_rcvd` from WSJT-X FT8/FT4 logs), optionally
+#' overlaid with a regression/trend line.
+#'
+#' For logs that mix digital modes (dB reports) with phone/CW (RST codes such as
+#' `59` or `599`), filter to digital modes first (e.g.,
+#' `log[log$mode %in% c("FT8", "FT4"), ]`).
+#'
+#' @param log A `data.frame` containing `gridsquare` and the column specified by
+#'   `snr_col`, such as one returned by [read_adif()]. If a `band` column is
+#'   present, points are colored by band (ordered by frequency).
+#' @param my_grid Optional Maidenhead grid locator for the home station. When
+#'   `NULL` (default), uses `log$my_gridsquare` if present.
+#' @param snr_col Name of the column containing SNR values (default
+#'   `"rst_rcvd"`).
+#' @param trend Logical; if `TRUE` (default), adds a fitted regression/trend
+#'   line via [ggplot2::geom_smooth()] when at least 2 complete observations are
+#'   available.
+#' @param method Smoothing/regression method passed to [ggplot2::geom_smooth()]
+#'   (default `"lm"` for linear regression; e.g., `"loess"` for a smooth curve).
+#' @param se Logical; if `TRUE` (default), displays the confidence interval band
+#'   around the trend line.
+#'
+#' @return A `ggplot` object.
+#'
+#' @importFrom ggplot2 .data
+#' @export
+#'
+#' @examples
+#' path <- system.file("extdata", "sample.adi", package = "seventy3")
+#' log <- read_adif(path)
+#' ft <- log[log$mode %in% c("FT8", "FT4"), ]
+#' plot_distance_snr(ft, my_grid = "EM10")
+#' plot_distance_snr(ft, my_grid = "EM10", trend = FALSE)
+plot_distance_snr <- function(log, my_grid = NULL, snr_col = "rst_rcvd",
+                              trend = TRUE, method = "lm", se = TRUE) {
+  if (!is.data.frame(log)) {
+    stop("`log` must be a data.frame.", call. = FALSE)
+  }
+  if (!"gridsquare" %in% names(log)) {
+    stop("`log` must contain a `gridsquare` column.", call. = FALSE)
+  }
+  if (!is.character(snr_col) || length(snr_col) != 1L || !snr_col %in% names(log)) {
+    stop(sprintf("`log` must contain column `%s`.", snr_col), call. = FALSE)
+  }
+
+  n_rows <- nrow(log)
+  if (is.null(my_grid)) {
+    if (!"my_gridsquare" %in% names(log)) {
+      stop(
+        "Supply `my_grid` or include a `my_gridsquare` column in `log`.",
+        call. = FALSE
+      )
+    }
+    origin <- as.character(log$my_gridsquare)
+  } else {
+    origin <- rep(as.character(my_grid[1L]), n_rows)
+  }
+
+  dest <- as.character(log$gridsquare)
+  snr <- suppressWarnings(as.numeric(trimws(as.character(log[[snr_col]]))))
+
+  has_both <- !is.na(origin) & nzchar(trimws(origin)) &
+    !is.na(dest) & nzchar(trimws(dest)) &
+    !is.na(snr)
+
+  dist_km <- rep(NA_real_, n_rows)
+  if (any(has_both)) {
+    dist_km[has_both] <- qso_distance(origin[has_both], dest[has_both])$distance_km
+  }
+
+  keep <- !is.na(dist_km) & !is.na(snr)
+  df <- data.frame(
+    distance_km = dist_km[keep],
+    snr = snr[keep]
+  )
+
+  has_band <- "band" %in% names(log)
+  if (has_band) {
+    bands <- toupper(trimws(as.character(log$band[keep])))
+    bands[!nzchar(bands)] <- NA_character_
+    levels <- .order_bands(bands[!is.na(bands)])
+    df$band <- factor(bands, levels = levels)
+  }
+
+  p <- ggplot2::ggplot(df, ggplot2::aes(x = .data$distance_km, y = .data$snr))
+  if (has_band) {
+    p <- p + ggplot2::geom_point(ggplot2::aes(color = .data$band), alpha = 0.8, size = 2)
+  } else {
+    p <- p + ggplot2::geom_point(color = "#2c7fb8", alpha = 0.8, size = 2)
+  }
+
+  if (isTRUE(trend) && nrow(df) >= 2L) {
+    p <- p + ggplot2::geom_smooth(
+      method = method,
+      formula = y ~ x,
+      se = isTRUE(se),
+      color = "#e34a33",
+      fill = "#e34a33",
+      alpha = 0.18,
+      linewidth = 0.9
+    )
+  }
+
+  p +
+    ggplot2::labs(
+      title = "Distance vs. Received SNR",
+      x = "Great-Circle Distance (km)",
+      y = "SNR (dB)",
+      color = "Band"
+    ) +
+    ggplot2::theme_minimal()
+}

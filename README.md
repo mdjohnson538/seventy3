@@ -54,3 +54,6 @@ plot_qso_map(log, my_grid = "EM10")
 - `plot_qsos_by_hour(log)`: Bar chart of QSO counts by UTC hour (`0`–`23`).
 - `plot_qso_map(log, my_grid = NULL)`: Plot contact grid squares on a world map,
   optionally highlighting your home station (requires `maps`).
+- `plot_distance_snr(log, my_grid = NULL, snr_col = "rst_rcvd", trend = TRUE, method = "lm", se = TRUE)`:
+  Scatter plot of great-circle distance (km) versus SNR (dB), colored by band,
+  with an optional regression/trend line and confidence band.

@@ -56,3 +56,4 @@ src/*.dll
 
 # Local personal log data (not committed)
 inst/extdata/wsjtx_log.adi
+demo/

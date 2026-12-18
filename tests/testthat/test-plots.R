@@ -34,3 +34,26 @@ test_that("plot_qso_map returns a ggplot and reports skipped rows", {
   )
   expect_true(ggplot2::is_ggplot(p2))
 })
+
+test_that("plot_distance_snr returns a ggplot with optional regression line", {
+  path <- system.file("extdata", "sample.adi", package = "seventy3")
+  log <- read_adif(path)
+  ft <- log[log$mode %in% c("FT8", "FT4"), ]
+
+  p_trend <- expect_no_warning(plot_distance_snr(ft))
+  expect_true(ggplot2::is_ggplot(p_trend))
+  expect_equal(length(p_trend$layers), 2L)
+  expect_true(inherits(p_trend$layers[[2]]$geom, "GeomSmooth"))
+
+  p_plain <- plot_distance_snr(ft, my_grid = "EM10", trend = FALSE)
+  expect_true(ggplot2::is_ggplot(p_plain))
+  expect_equal(length(p_plain$layers), 1L)
+
+  # Empty gridsquare strings are skipped silently
+  ft$gridsquare[1] <- ""
+  expect_no_warning(plot_distance_snr(ft))
+
+  # Missing my_grid and my_gridsquare errors clearly
+  ft_no_home <- ft[, setdiff(names(ft), "my_gridsquare")]
+  expect_error(plot_distance_snr(ft_no_home), "my_grid")
+})
