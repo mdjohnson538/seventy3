@@ -10,16 +10,16 @@ summarize_log(log)
 \item{log}{A \code{data.frame} of QSOs, such as one returned by \code{\link[=read_adif]{read_adif()}}.}
 }
 \value{
-A named \code{list} containing:
+An object of class \code{seventy3_summary}: a named list containing:
 \describe{
 \item{\code{total_qsos}}{Integer count of rows in \code{log}.}
 \item{\code{unique_calls}}{Integer count of unique non-missing callsigns (\code{NA} if
 \code{call} is absent).}
 \item{\code{first_qso_date}}{Earliest QSO date as a \code{Date} (\code{NA} if unavailable).}
 \item{\code{last_qso_date}}{Latest QSO date as a \code{Date} (\code{NA} if unavailable).}
-\item{\code{by_band}}{A \code{data.frame} with columns \code{band} and \code{n}, ordered by
+\item{\code{by_band}}{A tibble with columns \code{band} and \code{n}, ordered by
 band frequency.}
-\item{\code{by_mode}}{A \code{data.frame} with columns \code{mode} and \code{n}, ordered by
+\item{\code{by_mode}}{A tibble with columns \code{mode} and \code{n}, ordered by
 descending count.}
 }
 }
@@ -28,7 +28,5 @@ Computes basic summary statistics for a log data frame returned by
 \code{\link[=read_adif]{read_adif()}}.
 }
 \examples{
-path <- system.file("extdata", "sample.adi", package = "seventy3")
-log <- read_adif(path)
-summarize_log(log)
+summarize_log(sample_log())
 }

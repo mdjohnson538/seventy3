@@ -1,20 +1,32 @@
 Package: seventy3
 Title: Read, Analyze, and Visualize Amateur Radio Logs
-Version: 0.1.0
+Version: 0.3.0
 Authors@R: 
-    person("Mark", "Johnson", , "mdjohnson538@users.noreply.github.com", role = c("aut", "cre"))
-Description: Read, analyze, and visualize amateur radio logs in R. Import
-    ADIF and WSJT-X files, map your contacts by grid square, and explore
-    your QSOs by band, mode, and time.
+    person("Mark", "Johnson", , "mdjohnson538@gmail.com", role = c("aut", "cre"))
+Description: Tools for working with amateur radio contact (QSO) logs.
+    Imports 'ADIF' (Amateur Data Interchange Format) and 'WSJT-X' log
+    files into tidy data frames, joins public solar flux data from
+    Natural Resources Canada <https://www.spaceweather.gc.ca/> and
+    planetary K-index (Kp) data from GFZ Potsdam <https://kp.gfz.de/>,
+    classifies propagation path and range, models signal strength
+    against distance and conditions, and maps contacts by Maidenhead
+    grid square.
 License: MIT + file LICENSE
 URL: https://github.com/mdjohnson538/seventy3
 BugReports: https://github.com/mdjohnson538/seventy3/issues
+Depends:
+    R (>= 4.1.0)
 Config/roxygen2/version: 8.1.2
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Suggests: 
+    dplyr,
     maps,
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
 Imports: 
-    ggplot2
+    ggplot2,
+    jsonlite,
+    stats,
+    tibble,
+    utils

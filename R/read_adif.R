@@ -1,12 +1,13 @@
 #' Read an ADIF (.adi) amateur radio log file
 #'
-#' Parses an Amateur Data Interchange Format (`.adi`) file into a data frame
-#' with one row per QSO record. Field values are read strictly by their declared
-#' character length so embedded `"<"` characters and line breaks are preserved.
+#' Parses an Amateur Data Interchange Format (`.adi`) file into a tibble with
+#' one row per QSO. Field values are read strictly by their declared character
+#' length so embedded `"<"` characters and line breaks are preserved. The result
+#' is designed to drop straight into `dplyr` / `ggplot2` pipelines.
 #'
 #' @param path Path to an `.adi` file.
 #'
-#' @return A `data.frame` with one row per QSO and lowercase column names. All
+#' @return A tibble with one row per QSO and lowercase column names. All
 #'   fields present in the file (including application-specific fields such as
 #'   `APP_WSJTX_*`) are retained; missing fields in a record are `NA`. When
 #'   present, `freq` is converted to numeric (MHz), `call`, `band`, and `mode`
@@ -18,8 +19,7 @@
 #' @export
 #'
 #' @examples
-#' path <- system.file("extdata", "sample.adi", package = "seventy3")
-#' log <- read_adif(path)
+#' log <- sample_log()
 #' head(log[, c("call", "band", "mode", "freq", "gridsquare", "qso_datetime")])
 #' attr(log, "adif_header")
 read_adif <- function(path) {
@@ -32,7 +32,7 @@ read_adif <- function(path) {
 
   size <- file.info(path)$size
   if (is.na(size) || size == 0) {
-    return(structure(data.frame(), adif_header = list()))
+    return(structure(.as_tidy(data.frame()), adif_header = list()))
   }
 
   raw_bytes <- readBin(path, what = "raw", n = size)
@@ -45,7 +45,7 @@ read_adif <- function(path) {
 
   n <- nchar(text, type = "chars")
   if (n == 0L) {
-    return(structure(data.frame(), adif_header = list()))
+    return(structure(.as_tidy(data.frame()), adif_header = list()))
   }
 
   in_header <- substr(text, 1L, 1L) != "<"
@@ -189,7 +189,7 @@ read_adif <- function(path) {
 
   n_rec <- length(records)
   if (n_rec == 0L) {
-    return(structure(data.frame(), adif_header = header_fields))
+    return(structure(.as_tidy(data.frame()), adif_header = header_fields))
   }
 
   all_cols <- unique(unlist(lapply(records, names), use.names = FALSE))
@@ -228,6 +228,7 @@ read_adif <- function(path) {
     df$qso_datetime <- .parse_qso_datetime(df$qso_date, df$time_on)
   }
 
+  df <- .as_tidy(df)
   attr(df, "adif_header") <- header_fields
   df
 }
@@ -252,4 +253,23 @@ read_adif <- function(path) {
   }
 
   out
+}
+
+#' Load the bundled sample ADIF log
+#'
+#' Reads the fictitious 25-QSO sample log shipped with the package. Useful for
+#' examples, tests, and trying the tidy workflow without a personal log file.
+#'
+#' @return A tibble as returned by [read_adif()].
+#'
+#' @export
+#'
+#' @examples
+#' sample_log()
+sample_log <- function() {
+  path <- system.file("extdata", "sample.adi", package = "seventy3")
+  if (!nzchar(path) || !file.exists(path)) {
+    stop("Bundled sample ADIF log is missing.", call. = FALSE)
+  }
+  read_adif(path)
 }

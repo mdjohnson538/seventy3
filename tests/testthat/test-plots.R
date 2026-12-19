@@ -40,20 +40,33 @@ test_that("plot_distance_snr returns a ggplot with optional regression line", {
   log <- read_adif(path)
   ft <- log[log$mode %in% c("FT8", "FT4"), ]
 
-  p_trend <- expect_no_warning(plot_distance_snr(ft))
+  p_trend <- expect_no_warning(plot_distance_snr(log))
   expect_true(ggplot2::is_ggplot(p_trend))
-  expect_equal(length(p_trend$layers), 2L)
-  expect_true(inherits(p_trend$layers[[2]]$geom, "GeomSmooth"))
+  expect_true(any(vapply(p_trend$layers, function(layer) inherits(layer$geom, "GeomSmooth"), logical(1))))
 
-  p_plain <- plot_distance_snr(ft, my_grid = "EM10", trend = FALSE)
+  p_plain <- plot_distance_snr(log, my_grid = "EM10", trend = FALSE)
   expect_true(ggplot2::is_ggplot(p_plain))
   expect_equal(length(p_plain$layers), 1L)
 
+  p_band <- plot_distance_snr(log, my_grid = "EM10", by_band = TRUE, se = FALSE)
+  expect_true(ggplot2::is_ggplot(p_band))
+
   # Empty gridsquare strings are skipped silently
-  ft$gridsquare[1] <- ""
-  expect_no_warning(plot_distance_snr(ft))
+  log$gridsquare[1] <- ""
+  expect_no_warning(plot_distance_snr(log))
 
   # Missing my_grid and my_gridsquare errors clearly
-  ft_no_home <- ft[, setdiff(names(ft), "my_gridsquare")]
-  expect_error(plot_distance_snr(ft_no_home), "my_grid")
+  log_no_home <- log[, setdiff(names(log), "my_gridsquare")]
+  expect_error(plot_distance_snr(log_no_home), "my_grid")
+})
+
+test_that("analytical plots return ggplot objects", {
+  path <- system.file("extdata", "sample.adi", package = "seventy3")
+  log <- read_adif(path)
+
+  expect_true(ggplot2::is_ggplot(plot_snr_by_band(log)))
+  expect_true(ggplot2::is_ggplot(plot_band_hour_heatmap(log)))
+  expect_true(ggplot2::is_ggplot(plot_cumulative_discoveries(log, my_grid = "EM10")))
+  expect_true(ggplot2::is_ggplot(plot_bearing_distance(log, my_grid = "EM10")))
+  expect_true(ggplot2::is_ggplot(plot_snr_by_path(log, my_grid = "EM10")))
 })

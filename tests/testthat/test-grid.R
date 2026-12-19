@@ -24,20 +24,22 @@ test_that("grid_to_latlon supports 2-, 6-, and 8-character grids", {
   expect_equal(res8$lat, 1 / 480, tolerance = 1e-9)
 })
 
-test_that("grid_to_latlon handles NA silently and warns on invalid grids", {
-  res_na <- expect_no_warning(grid_to_latlon(c("EM10", NA)))
+test_that("grid_to_latlon handles NA and empty grids silently and warns on invalid grids", {
+  res_na <- expect_no_warning(grid_to_latlon(c("EM10", NA, "")))
   expect_true(is.na(res_na$lat[2]))
   expect_true(is.na(res_na$lon[2]))
+  expect_true(is.na(res_na$lat[3]))
 
   expect_warning(
-    res_bad <- grid_to_latlon(c("EM10", "ZZ99", "E1", "EM10zz", "")),
+    res_bad <- grid_to_latlon(c("EM10", "ZZ99", "E1", "EM10zz")),
     "Invalid Maidenhead"
   )
   expect_equal(res_bad$lat[1], 30.5)
-  expect_true(all(is.na(res_bad$lat[2:5])))
-  expect_true(all(is.na(res_bad$lon[2:5])))
+  expect_true(all(is.na(res_bad$lat[2:4])))
+  expect_true(all(is.na(res_bad$lon[2:4])))
 
   expect_equal(nrow(grid_to_latlon(character(0))), 0L)
+  expect_s3_class(grid_to_latlon("EM10"), "tbl_df")
 })
 
 test_that("qso_distance computes accurate distance and bearing", {

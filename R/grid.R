@@ -5,9 +5,9 @@
 #'
 #' @param grid Character vector of Maidenhead grid locators.
 #'
-#' @return A `data.frame` with numeric columns `lat` and `lon` (in decimal
-#'   degrees). Invalid or `NA` entries return `NA`; invalid non-`NA` entries
-#'   trigger a warning.
+#' @return A tibble with numeric columns `lat` and `lon` (in decimal
+#'   degrees). Invalid, empty, or `NA` entries return `NA`; invalid non-empty
+#'   entries trigger a warning.
 #'
 #' @export
 #'
@@ -16,16 +16,16 @@
 grid_to_latlon <- function(grid) {
   n <- length(grid)
   if (n == 0L) {
-    return(data.frame(lat = numeric(0L), lon = numeric(0L)))
+    return(.as_tidy(data.frame(lat = numeric(0L), lon = numeric(0L))))
   }
 
   raw_char <- as.character(grid)
-  is_na <- is.na(raw_char)
   g <- toupper(trimws(raw_char))
+  is_missing <- is.na(raw_char) | !nzchar(g)
 
   pattern <- "^[A-R]{2}([0-9]{2}([A-X]{2}([0-9]{2})?)?)?$"
-  valid <- !is_na & grepl(pattern, g)
-  invalid <- !is_na & !valid
+  valid <- !is_missing & grepl(pattern, g)
+  invalid <- !is_missing & !valid
 
   if (any(invalid)) {
     bad <- unique(raw_char[invalid])
@@ -82,7 +82,7 @@ grid_to_latlon <- function(grid) {
     lat[valid] <- lat_v + dlat / 2
   }
 
-  data.frame(lat = lat, lon = lon)
+  .as_tidy(data.frame(lat = lat, lon = lon))
 }
 
 #' Compute great-circle distance and bearing between grid squares
@@ -94,7 +94,7 @@ grid_to_latlon <- function(grid) {
 #' @param from_grid Character vector of origin Maidenhead grid locators.
 #' @param to_grid Character vector of destination Maidenhead grid locators.
 #'
-#' @return A `data.frame` with numeric columns `distance_km` and `bearing_deg`.
+#' @return A tibble with numeric columns `distance_km` and `bearing_deg`.
 #'   When either grid is `NA` or invalid, both values are `NA`. When origin and
 #'   destination coordinates are identical, `distance_km` is `0` and
 #'   `bearing_deg` is `NA`.
@@ -108,7 +108,7 @@ qso_distance <- function(from_grid, to_grid) {
   n2 <- length(to_grid)
 
   if (n1 == 0L || n2 == 0L) {
-    return(data.frame(distance_km = numeric(0L), bearing_deg = numeric(0L)))
+    return(.as_tidy(data.frame(distance_km = numeric(0L), bearing_deg = numeric(0L))))
   }
   if (n1 != n2 && n1 != 1L && n2 != 1L) {
     stop(
@@ -145,5 +145,5 @@ qso_distance <- function(from_grid, to_grid) {
   same <- !is.na(distance_km) & distance_km == 0
   bearing_deg[same] <- NA_real_
 
-  data.frame(distance_km = distance_km, bearing_deg = bearing_deg)
+  .as_tidy(data.frame(distance_km = distance_km, bearing_deg = bearing_deg))
 }

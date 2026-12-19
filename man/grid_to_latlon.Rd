@@ -10,9 +10,9 @@ grid_to_latlon(grid)
 \item{grid}{Character vector of Maidenhead grid locators.}
 }
 \value{
-A \code{data.frame} with numeric columns \code{lat} and \code{lon} (in decimal
-degrees). Invalid or \code{NA} entries return \code{NA}; invalid non-\code{NA} entries
-trigger a warning.
+A tibble with numeric columns \code{lat} and \code{lon} (in decimal
+degrees). Invalid, empty, or \code{NA} entries return \code{NA}; invalid non-empty
+entries trigger a warning.
 }
 \description{
 Vectorized conversion of 2-, 4-, 6-, or 8-character Maidenhead grid square

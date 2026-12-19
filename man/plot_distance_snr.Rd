@@ -10,47 +10,41 @@ plot_distance_snr(
   snr_col = "rst_rcvd",
   trend = TRUE,
   method = "lm",
-  se = TRUE
+  se = TRUE,
+  by_band = FALSE
 )
 }
 \arguments{
-\item{log}{A \code{data.frame} containing \code{gridsquare} and the column specified by
-\code{snr_col}, such as one returned by \code{\link[=read_adif]{read_adif()}}. If a \code{band} column is
-present, points are colored by band (ordered by frequency).}
+\item{log}{A QSO log, such as one returned by \code{\link[=read_adif]{read_adif()}} or \code{\link[=enrich_log]{enrich_log()}}.}
 
-\item{my_grid}{Optional Maidenhead grid locator for the home station. When
-\code{NULL} (default), uses \code{log$my_gridsquare} if present.}
+\item{my_grid}{Optional home Maidenhead locator. When \code{NULL}, uses
+\code{log$my_gridsquare}.}
 
-\item{snr_col}{Name of the column containing SNR values (default
-\code{"rst_rcvd"}).}
+\item{snr_col}{SNR column. Defaults to \code{"rst_rcvd"}. Numeric \code{snr_rcvd} from
+\code{\link[=enrich_log]{enrich_log()}} is also accepted.}
 
-\item{trend}{Logical; if \code{TRUE} (default), adds a fitted regression/trend
-line via \code{\link[ggplot2:geom_smooth]{ggplot2::geom_smooth()}} when at least 2 complete observations are
-available.}
+\item{trend}{Logical; if \code{TRUE} (default), adds a regression/trend line.}
 
-\item{method}{Smoothing/regression method passed to \code{\link[ggplot2:geom_smooth]{ggplot2::geom_smooth()}}
-(default \code{"lm"} for linear regression; e.g., \code{"loess"} for a smooth curve).}
+\item{method}{Method passed to \code{\link[ggplot2:geom_smooth]{ggplot2::geom_smooth()}} (default \code{"lm"}).}
 
-\item{se}{Logical; if \code{TRUE} (default), displays the confidence interval band
-around the trend line.}
+\item{se}{Logical; if \code{TRUE} (default), show the confidence band.}
+
+\item{by_band}{Logical; if \code{TRUE}, facet and fit by band.}
 }
 \value{
 A \code{ggplot} object.
 }
 \description{
-Creates a scatter plot of great-circle distance (km) against signal-to-noise
-ratio (in dB, typically \code{rst_rcvd} from WSJT-X FT8/FT4 logs), optionally
-overlaid with a regression/trend line.
+Creates a scatter plot of great-circle distance (km) against SNR in dB, with
+an optional regression line and a model summary in the subtitle.
 }
 \details{
-For logs that mix digital modes (dB reports) with phone/CW (RST codes such as
-\code{59} or \code{599}), filter to digital modes first (e.g.,
-\code{log[log$mode \%in\% c("FT8", "FT4"), ]}).
+Phone/CW RST codes such as \code{59} or \code{599} are treated as missing SNR, so mixed
+logs can be plotted without a manual digital-mode filter.
 }
 \examples{
 path <- system.file("extdata", "sample.adi", package = "seventy3")
 log <- read_adif(path)
-ft <- log[log$mode \%in\% c("FT8", "FT4"), ]
-plot_distance_snr(ft, my_grid = "EM10")
-plot_distance_snr(ft, my_grid = "EM10", trend = FALSE)
+plot_distance_snr(log, my_grid = "EM10")
+plot_distance_snr(log, my_grid = "EM10", by_band = TRUE, se = FALSE)
 }

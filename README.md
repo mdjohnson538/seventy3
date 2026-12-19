@@ -1,59 +1,107 @@
 # seventy3
 
-Read, analyze, and visualize amateur radio logs in R. Import ADIF and WSJT-X
-files, map your contacts by grid square, and explore your QSOs by band, mode,
-and time.
+A tidyverse-opinionated R package for HF radio logs. Import ADIF / WSJT-X
+files as tibbles, enrich each QSO with path, solar, and signal features, join
+public space-weather indices, then analyze and plot the log with ordinary
+`dplyr` and `ggplot2` workflows.
 
 ## Installation
-
-Install the development version from GitHub:
 
 ```r
 # install.packages("remotes")
 remotes::install_github("mdjohnson538/seventy3")
 ```
 
-For world maps (`plot_qso_map()`), also install the optional `maps` package:
+World maps (`plot_qso_map()`) need the optional `maps` package:
 
 ```r
 install.packages("maps")
 ```
 
-## Example
+## Start here
+
+Functions take the log first, return tibbles or `ggplot` objects, and keep
+one row per QSO. The bundled sample log is enough to try the full workflow
+offline.
 
 ```r
 library(seventy3)
 
-path <- system.file("extdata", "sample.adi", package = "seventy3")
-log <- read_adif(path)
+log <- sample_log() |>
+  enrich_log(my_grid = "EM10") |>
+  join_space_weather(sample_space_weather())
 
-summarize_log(log)
+analyze_log(log)
+summarize_bands(log)
+farthest_qsos(log, n = 5)
 
-# Coordinates and great-circle distance / bearing from a home grid
-grid_to_latlon(c("EM10", "JO65", "FN31pr"))
-qso_distance("EM10", c("JO65", "FN31pr"))
+fit_path_model(log)
+fit_propagation_model(log)
 
-# Visualizations
-plot_qsos_by_band(log)
-plot_qsos_by_hour(log)
+plot_band_hour_heatmap(log)
+plot_distance_snr(log)
+plot_snr_by_path(log)
+plot_conditions_timeline(log, sample_space_weather())
 plot_qso_map(log, my_grid = "EM10")
 ```
 
+For a live log, omit the sample tables and let `join_space_weather()` download
+daily solar flux from Natural Resources Canada and 3-hour Kp from GFZ Potsdam:
+
+```r
+log <- read_adif("wsjtx_log.adi") |>
+  enrich_log() |>
+  join_space_weather()
+```
+
+## What enrichment adds
+
+After `enrich_log()`, each QSO can carry:
+
+| Column | Meaning |
+| --- | --- |
+| `distance_km`, `bearing_deg` | Great-circle path from the home grid |
+| `snr_rcvd`, `snr_sent` | WSJT-style SNR in dB; phone/CW RST codes become `NA` |
+| `path_class` | `daylight`, `grayline`, `mixed`, or `darkness` |
+| `range_class` | `local` (< 500 km), `regional` (500-2000 km), or `dx` |
+| `sun_elev_home`, `sun_elev_dx`, `sun_elev_mid` | Solar elevation in degrees |
+| `new_call`, `new_grid` | First-time callsign or 4-character grid |
+| `sfi`, `kp` | Added by `join_space_weather()` |
+
+These columns are ordinary tibble fields, so filters and group summaries stay
+in `dplyr`.
+
+## Design
+
+- Tibble outputs with lowercase, snake_case columns
+- UTC `qso_datetime` and derived `hour_utc` / `qso_date`
+- Empty Maidenhead grids treated as missing
+- Pipe-friendly APIs: the log is always the first argument
+- Space-weather joins use public, no-key sources and session caching
+- Examples use bundled offline sample files
+- Models are descriptive fits for one station log, not forecasts
+
 ## Functions
 
-- `read_adif(path)`: Parse an ADIF (`.adi`) file into a data frame using
-  length-based field reading, preserving all fields (including `APP_WSJTX_*`)
-  and attaching header fields as the `"adif_header"` attribute.
-- `grid_to_latlon(grid)`: Convert 2-, 4-, 6-, or 8-character Maidenhead grid
-  locators to the center latitude and longitude.
-- `qso_distance(from_grid, to_grid)`: Calculate great-circle (haversine)
-  distance in km and initial bearing in degrees between grid squares.
-- `summarize_log(log)`: Summarize total QSOs, unique callsigns, first and last
-  QSO dates, and counts by band and mode.
-- `plot_qsos_by_band(log)`: Bar chart of QSO counts ordered by band frequency.
-- `plot_qsos_by_hour(log)`: Bar chart of QSO counts by UTC hour (`0`–`23`).
-- `plot_qso_map(log, my_grid = NULL)`: Plot contact grid squares on a world map,
-  optionally highlighting your home station (requires `maps`).
-- `plot_distance_snr(log, my_grid = NULL, snr_col = "rst_rcvd", trend = TRUE, method = "lm", se = TRUE)`:
-  Scatter plot of great-circle distance (km) versus SNR (dB), colored by band,
-  with an optional regression/trend line and confidence band.
+- `read_adif(path)` / `sample_log()`: Parse an ADIF file, or load the bundled
+  sample log. Header fields are attached as the `"adif_header"` attribute.
+- `enrich_log(log, my_grid = NULL)`: Add coordinates, distance, bearing, SNR,
+  UTC time fields, solar elevation, path class, range class, and first-time
+  call/grid flags.
+- `read_space_weather(start, end)` / `sample_space_weather()` /
+  `join_space_weather(log)`: Fetch or load SFI and Kp, then join them to QSOs.
+- `summarize_log(log)` / `summarize_bands(log)` / `farthest_qsos(log)`:
+  Coverage counts, band-level path and signal summaries, and a DX table.
+- `analyze_log(log, my_grid = NULL)`: A printed overview of coverage, bands,
+  path class, farthest QSOs, and models.
+- `fit_path_model()` / `fit_propagation_model()`: SNR versus distance, then a
+  fuller model with band, hour, SFI, and Kp.
+- `grid_to_latlon(grid)` / `qso_distance(from_grid, to_grid)`: Maidenhead
+  conversion and great-circle distance/bearing.
+- Activity plots: `plot_qsos_by_band()`, `plot_qsos_by_hour()`,
+  `plot_band_hour_heatmap()`, `plot_cumulative_discoveries()`.
+- Signal and path plots: `plot_distance_snr()`, `plot_snr_by_band()`,
+  `plot_snr_by_path()`, `plot_bearing_distance()`, `plot_qso_map()`.
+- Condition plots: `plot_conditions_timeline()`, `plot_snr_by_kp()`,
+  `plot_snr_by_solar()`.
+- `theme_seventy3()`: Shared ggplot2 theme used by package plots.

@@ -12,7 +12,7 @@ qso_distance(from_grid, to_grid)
 \item{to_grid}{Character vector of destination Maidenhead grid locators.}
 }
 \value{
-A \code{data.frame} with numeric columns \code{distance_km} and \code{bearing_deg}.
+A tibble with numeric columns \code{distance_km} and \code{bearing_deg}.
 When either grid is \code{NA} or invalid, both values are \code{NA}. When origin and
 destination coordinates are identical, \code{distance_km} is \code{0} and
 \code{bearing_deg} is \code{NA}.

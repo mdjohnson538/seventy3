@@ -4,9 +4,12 @@
 \name{seventy3-package}
 \alias{seventy3}
 \alias{seventy3-package}
-\title{seventy3: Read, Analyze, and Visualize Amateur Radio Logs}
+\title{seventy3: tidyverse-friendly analysis of HF radio logs}
 \description{
-Read, analyze, and visualize amateur radio logs in R. Import ADIF and WSJT-X files, map your contacts by grid square, and explore your QSOs by band, mode, and time.
+\code{seventy3} is an opinionated toolkit for reading ADIF logs and working with
+them as tidy data: one row per QSO, snake_case columns, tibbles, UTC
+timestamps, and \code{ggplot2} graphics. Functions take the log as the first
+argument so they fit native \verb{|>} and \code{dplyr} pipelines.
 }
 \seealso{
 Useful links:
@@ -17,11 +20,11 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Mark Johnson \email{mdjohnson538@users.noreply.github.com}
+\strong{Maintainer}: Mark Johnson \email{mdjohnson538@gmail.com}
 
 Authors:
 \itemize{
-  \item Mark Johnson \email{mdjohnson538@users.noreply.github.com}
+  \item Mark Johnson \email{mdjohnson538@gmail.com}
 }
 
 }

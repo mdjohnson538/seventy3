@@ -10,7 +10,7 @@ read_adif(path)
 \item{path}{Path to an \code{.adi} file.}
 }
 \value{
-A \code{data.frame} with one row per QSO and lowercase column names. All
+A tibble with one row per QSO and lowercase column names. All
 fields present in the file (including application-specific fields such as
 \verb{APP_WSJTX_*}) are retained; missing fields in a record are \code{NA}. When
 present, \code{freq} is converted to numeric (MHz), \code{call}, \code{band}, and \code{mode}
@@ -20,13 +20,13 @@ header fields are attached as a named list in the \code{"adif_header"}
 attribute.
 }
 \description{
-Parses an Amateur Data Interchange Format (\code{.adi}) file into a data frame
-with one row per QSO record. Field values are read strictly by their declared
-character length so embedded \code{"<"} characters and line breaks are preserved.
+Parses an Amateur Data Interchange Format (\code{.adi}) file into a tibble with
+one row per QSO. Field values are read strictly by their declared character
+length so embedded \code{"<"} characters and line breaks are preserved. The result
+is designed to drop straight into \code{dplyr} / \code{ggplot2} pipelines.
 }
 \examples{
-path <- system.file("extdata", "sample.adi", package = "seventy3")
-log <- read_adif(path)
+log <- sample_log()
 head(log[, c("call", "band", "mode", "freq", "gridsquare", "qso_datetime")])
 attr(log, "adif_header")
 }
