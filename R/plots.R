@@ -586,7 +586,7 @@ plot_cumulative_discoveries <- function(log, my_grid = NULL) {
     .fmt_int(sum(new_grid))
   )
 
-  ggplot2::ggplot(df, ggplot2::aes(x = .data$qso_datetime, y = .data$n, color = .data$series)) +
+  p <- ggplot2::ggplot(df, ggplot2::aes(x = .data$qso_datetime, y = .data$n, color = .data$series)) +
     ggplot2::geom_step(linewidth = 0.95) +
     ggplot2::scale_color_manual(values = c("Unique calls" = .seventy3_blue, "Unique grids" = .seventy3_gold)) +
     ggplot2::labs(
@@ -597,6 +597,15 @@ plot_cumulative_discoveries <- function(log, my_grid = NULL) {
       color = NULL
     ) +
     theme_seventy3()
+
+  n_calls <- sum(new_call)
+  n_grids <- sum(new_grid)
+  if (n_calls > 0L && n_grids > 0L && n_calls / n_grids >= 3) {
+    p <- p +
+      ggplot2::facet_wrap(~series, ncol = 1, scales = "free_y") +
+      ggplot2::theme(legend.position = "none")
+  }
+  p
 }
 
 #' Plot contact bearing and distance

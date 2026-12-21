@@ -6,10 +6,12 @@
 \alias{seventy3-package}
 \title{seventy3: tidyverse-friendly analysis of HF radio logs}
 \description{
-\code{seventy3} is an opinionated toolkit for reading ADIF logs and working with
-them as tidy data: one row per QSO, snake_case columns, tibbles, UTC
-timestamps, and \code{ggplot2} graphics. Functions take the log as the first
-argument so they fit native \verb{|>} and \code{dplyr} pipelines.
+\code{seventy3} reads ADIF logs into tidy tables and writes a self-contained
+HTML logbook dashboard with automated shack insights. The usual starting
+point is \code{\link[=write_dashboard]{write_dashboard()}}. Analysis functions keep one row per QSO,
+snake_case columns, tibbles, UTC timestamps, and \code{ggplot2} graphics, and
+take the log as the first argument so they fit native \verb{|>} and \code{dplyr}
+pipelines.
 }
 \seealso{
 Useful links:

@@ -1,3 +1,9 @@
+# seventy3 0.4.0
+
+* Added `write_dashboard()` to write a self-contained HTML logbook dashboard
+  with automated shack insights, scorecards, plots, and DX tables.
+* Phone and CW RST reports such as `49` and `59` are no longer parsed as SNR.
+
 # seventy3 0.3.0
 
 * Added public space-weather joins: daily 10.7 cm solar flux from Natural

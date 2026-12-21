@@ -20,6 +20,32 @@ install.packages("maps")
 
 ## Start here
 
+The main output is a self-contained HTML logbook dashboard. Open the file in
+a browser to review shack capabilities: operating hours, reach, call quality,
+and space-weather context.
+
+```r
+library(seventy3)
+
+write_dashboard(
+  "wsjtx_log.adi",
+  file = "seventy3_dashboard.html",
+  open = TRUE
+)
+```
+
+The sample log can build the same dashboard offline:
+
+```r
+write_dashboard(
+  sample_log(),
+  file = "seventy3_dashboard.html",
+  my_grid = "EM10",
+  space_weather = sample_space_weather(),
+  open = TRUE
+)
+```
+
 Functions take the log first, return tibbles or `ggplot` objects, and keep
 one row per QSO. The bundled sample log is enough to try the full workflow
 offline.
@@ -90,6 +116,8 @@ in `dplyr`.
   call/grid flags.
 - `read_space_weather(start, end)` / `sample_space_weather()` /
   `join_space_weather(log)`: Fetch or load SFI and Kp, then join them to QSOs.
+- `write_dashboard(log, file)`: Write a self-contained HTML logbook dashboard
+  with automated shack insights and plots.
 - `summarize_log(log)` / `summarize_bands(log)` / `farthest_qsos(log)`:
   Coverage counts, band-level path and signal summaries, and a DX table.
 - `analyze_log(log, my_grid = NULL)`: A printed overview of coverage, bands,

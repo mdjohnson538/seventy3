@@ -1,6 +1,6 @@
 Package: seventy3
 Title: Read, Analyze, and Visualize Amateur Radio Logs
-Version: 0.3.0
+Version: 0.4.0
 Authors@R: 
     person("Mark", "Johnson", , "mdjohnson538@gmail.com", role = c("aut", "cre"))
 Description: Tools for working with amateur radio contact (QSO) logs.
@@ -9,8 +9,8 @@ Description: Tools for working with amateur radio contact (QSO) logs.
     Natural Resources Canada <https://www.spaceweather.gc.ca/> and
     planetary K-index (Kp) data from GFZ Potsdam <https://kp.gfz.de/>,
     classifies propagation path and range, models signal strength
-    against distance and conditions, and maps contacts by Maidenhead
-    grid square.
+    against distance and conditions, maps contacts by Maidenhead
+    grid square, and writes a self-contained HTML logbook dashboard.
 License: MIT + file LICENSE
 URL: https://github.com/mdjohnson538/seventy3
 BugReports: https://github.com/mdjohnson538/seventy3/issues

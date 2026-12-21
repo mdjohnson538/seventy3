@@ -397,7 +397,15 @@ analyze_log <- function(log, my_grid = NULL) {
 
   missing_grid <- x$overview$total_qsos - x$coverage$value[x$coverage$metric == "qsos_with_grid"]
   if (length(missing_grid) == 1L && missing_grid > 0L) {
-    lines <- c(lines, sprintf("%s QSOs have no grid square.", .fmt_int(missing_grid)))
+    lines <- c(
+      lines,
+      sprintf(
+        "%s QSO%s %s no grid square.",
+        .fmt_int(missing_grid),
+        if (missing_grid == 1L) "" else "s",
+        if (missing_grid == 1L) "has" else "have"
+      )
+    )
   }
 
   fit <- x$path_model
@@ -416,7 +424,10 @@ analyze_log <- function(log, my_grid = NULL) {
   if (!is.null(x$path_class) && nrow(x$path_class) > 0L) {
     gray <- x$path_class$n[x$path_class$path_class == "grayline"]
     if (length(gray) == 1L) {
-      lines <- c(lines, sprintf("%s gray-line QSOs.", .fmt_int(gray)))
+      lines <- c(
+        lines,
+        sprintf("%s gray-line QSO%s.", .fmt_int(gray), if (gray == 1L) "" else "s")
+      )
     }
   }
 
@@ -439,6 +450,14 @@ analyze_log <- function(log, my_grid = NULL) {
   lines
 }
 
+.safe_cor <- function(x, y) {
+  ok <- is.finite(x) & is.finite(y)
+  if (sum(ok) < 3L) {
+    return(NA_real_)
+  }
+  unname(stats::cor(x[ok], y[ok]))
+}
+
 .condition_summary <- function(log) {
   snr <- if ("snr_rcvd" %in% names(log)) log$snr_rcvd else .parse_snr(log$rst_rcvd)
   .as_tidy(data.frame(
@@ -451,8 +470,8 @@ analyze_log <- function(log, my_grid = NULL) {
     max_kp = if (any(is.finite(log$kp))) max(log$kp, na.rm = TRUE) else NA_real_,
     quiet_qsos = sum(log$kp < 4, na.rm = TRUE),
     unsettled_qsos = sum(log$kp >= 4, na.rm = TRUE),
-    cor_snr_sfi = suppressWarnings(stats::cor(snr, log$sfi, use = "complete.obs")),
-    cor_snr_kp = suppressWarnings(stats::cor(snr, log$kp, use = "complete.obs")),
+    cor_snr_sfi = .safe_cor(snr, log$sfi),
+    cor_snr_kp = .safe_cor(snr, log$kp),
     grayline_qsos = if ("grayline" %in% names(log)) sum(log$grayline %in% TRUE) else NA_integer_
   ))
 }

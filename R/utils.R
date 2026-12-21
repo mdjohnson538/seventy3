@@ -32,18 +32,29 @@
   as.character(log$my_gridsquare)
 }
 
-# Parse WSJT-style SNR reports (dB). Phone/CW RST codes such as 59/599 are
-# outside the typical SNR range and become NA.
+# Parse WSJT-style SNR reports (dB). Phone/CW RST codes such as 49/59/599
+# are treated as missing SNR.
 .parse_snr <- function(x) {
   s <- trimws(as.character(x))
   out <- rep(NA_real_, length(s))
-  ok <- !is.na(s) & grepl("^[+-]?[0-9]{1,2}$", s)
+  rst <- !is.na(s) & (grepl("^[1-5][1-9]$", s) | grepl("^[1-5][1-9][1-9]$", s))
+  ok <- !is.na(s) & !rst & grepl("^[+-]?[0-9]{1,2}$", s)
   if (any(ok)) {
     val <- suppressWarnings(as.numeric(s[ok]))
     keep <- !is.na(val) & val >= -50 & val <= 50
     idx <- which(ok)[keep]
     out[idx] <- val[keep]
   }
+  out
+}
+
+.parse_rst_strength <- function(x) {
+  s <- trimws(as.character(x))
+  out <- rep(NA_real_, length(s))
+  two <- !is.na(s) & grepl("^[1-5][1-9]$", s)
+  three <- !is.na(s) & grepl("^[1-5][1-9][1-9]$", s)
+  out[two] <- as.numeric(substr(s[two], 2L, 2L))
+  out[three] <- as.numeric(substr(s[three], 2L, 2L))
   out
 }
 
